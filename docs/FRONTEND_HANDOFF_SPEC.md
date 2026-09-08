@@ -41,7 +41,37 @@
 
 ---
 
-### 2.2 好友系统模块 (`/api/v1/friends`) (Header 带 JWT)
+### 2.2 用户发现与通讯录广场 (`/api/v1/users`) (Header 带 JWT)
+1. **全员发现与模糊搜索**：`GET /api/v1/users?page=1&limit=20&keyword=ali`
+   - Header: `Authorization: Bearer <access_token>`
+   - Query 参数: `page` (默认 1), `limit` (默认 20, 上限 50), `keyword` (支持用户名与昵称模糊匹配)
+   - 响应数据:
+     ```json
+     {
+       "code": 0,
+       "msg": "success",
+       "data": {
+         "total": 150,
+         "page": 1,
+         "limit": 20,
+         "users": [
+           {
+             "user_id": "u_05cc5f23",
+             "username": "alice",
+             "nickname": "Alice Wonderland",
+             "avatar_url": "/api/v1/media/m_xxx",
+             "signature": "探索极客 IM 的奥秘",
+             "role": "user",
+             "created_at": "2026-09-07T..."
+           }
+         ]
+       }
+     }
+     ```
+
+---
+
+### 2.3 好友系统模块 (`/api/v1/friends`) (Header 带 JWT)
 1. **获取好友列表**：`GET /api/v1/friends`
    - 响应: `{"friends": [{"user_id": "u_2", "username": "bob", "avatar_url": "", "signature": "", "remark": ""}]}`
 2. **获取待处理申请列表**：`GET /api/v1/friends/pending`
@@ -91,9 +121,81 @@
 ---
 
 ### 2.6 管理员专有管理后台 (`/api/v1/admin`) (需 Admin/SuperAdmin 角色)
-1. **封禁用户**：`POST /api/v1/admin/users/:user_id/ban` (递增 token_version 并立即掐断长连接)
-2. **精准踢下线**：`POST /api/v1/admin/sessions/:session_id/kick` (单会话精准踢出，不影响 ESP32 硬件)
-3. **全服系统公告**：`POST /api/v1/admin/broadcast` -> `{"content": "系统升级维护提醒"}`
+1. **系统监控与运行指标 (Stats Dashboard)**：`GET /api/v1/admin/stats`
+   - Header: `Authorization: Bearer <access_token>`
+   - 响应数据:
+     ```json
+     {
+       "code": 0,
+       "msg": "success",
+       "data": {
+         "server": {
+           "uptime_seconds": 1234,
+           "start_time": "2026-09-07T10:00:00Z",
+           "go_version": "go1.26.5",
+           "num_goroutine": 42,
+           "memory": {
+             "alloc_bytes": 10485760,
+             "total_alloc_bytes": 20971520,
+             "sys_bytes": 31457280,
+             "num_gc": 5
+           }
+         },
+         "gateway": {
+           "online_connections": 12,
+           "shard_count": 32
+         },
+         "store": {
+           "batch_queue_len": 0,
+           "batch_queue_cap": 10000,
+           "db_open_conns": 1,
+           "db_in_use_conns": 0,
+           "db_idle_conns": 1
+         },
+         "counts": {
+           "users_total": 150,
+           "users_banned": 2,
+           "groups_total": 10,
+           "messages_total": 5420
+         }
+       }
+     }
+     ```
+2. **全服用户管理列表 (User Management)**：`GET /api/v1/admin/users?page=1&limit=20&keyword=...&status=...`
+   - Header: `Authorization: Bearer <access_token>`
+   - Query 参数: `page` (默认 1), `limit` (默认 20, 上限 100), `status` (可选: `1`=正常, `2`=已封禁), `keyword` (模糊搜索)
+   - 响应数据:
+     ```json
+     {
+       "code": 0,
+       "msg": "success",
+       "data": {
+         "total": 150,
+         "page": 1,
+         "limit": 20,
+         "users": [
+           {
+             "user_id": "u_05cc5f23",
+             "username": "alice",
+             "nickname": "Alice Wonderland",
+             "role": "user",
+             "status": 1,
+             "token_version": 1,
+             "created_at": "2026-09-07T..."
+           }
+         ]
+       }
+     }
+     ```
+3. **封禁用户**：`POST /api/v1/admin/users/:user_id/ban` (递增 token_version 并立即掐断长连接)
+4. **精准踢下线**：`POST /api/v1/admin/sessions/:session_id/kick` (单会话精准踢出，不影响 ESP32 硬件)
+5. **全服系统公告**：`POST /api/v1/admin/broadcast` -> `{"content": "系统升级维护提醒"}`
+
+---
+
+### 2.7 公开系统健康探针 (`/health`)
+- **健康检查**：`GET /health` (公开无需鉴权)
+- 响应: `{"code": 0, "msg": "success", "data": {"status": "ok", "uptime_seconds": 1234}}`
 
 ---
 
