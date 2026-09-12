@@ -24,6 +24,7 @@ export const App: React.FC = () => {
   const { fetchPendingRequests, fetchFriends } = useFriendStore();
 
   const [activeView, setActiveView] = useState<'chat' | 'profile'>('chat');
+  const [mobileScreen, setMobileScreen] = useState<'sidebar' | 'chat'>('sidebar');
 
   // 模态框状态管理
   const [isAddFriendOpen, setIsAddFriendOpen] = useState(false);
@@ -83,19 +84,35 @@ export const App: React.FC = () => {
           onOpenNoticeDrawer={() => setIsNoticeDrawerOpen(true)}
         >
           {activeView === 'chat' ? (
-            <>
-              {/* 左侧导航栏 */}
-              <Sidebar
-                onOpenAddFriendModal={() => handleOpenAddFriend('')}
-                onOpenCreateGroupModal={() => setIsCreateGroupOpen(true)}
-              />
-              {/* 主聊天视窗 */}
-              <ChatWindow
-                onOpenVoiceRecord={() => setIsVoiceRecordOpen(true)}
-                onOpenGroupManager={(gid) => setActiveGroupIdForManager(gid)}
-                onOpenProfile={(username) => setInspectingUsername(username)}
-              />
-            </>
+            <div className="flex-1 flex overflow-hidden relative w-full h-full">
+              {/* 侧边栏：移动端单屏列表，桌面端左侧分栏 */}
+              <div
+                className={`h-full shrink-0 ${
+                  mobileScreen === 'sidebar' ? 'flex w-full md:w-80' : 'hidden md:flex md:w-80'
+                }`}
+              >
+                <Sidebar
+                  onOpenAddFriendModal={() => handleOpenAddFriend('')}
+                  onOpenCreateGroupModal={() => setIsCreateGroupOpen(true)}
+                  onOpenProfile={(username) => setInspectingUsername(username)}
+                  onSelectConversation={() => setMobileScreen('chat')}
+                />
+              </div>
+
+              {/* 主聊天视窗：移动端单屏聊天，桌面端右侧视窗 */}
+              <div
+                className={`flex-1 h-full overflow-hidden ${
+                  mobileScreen === 'chat' ? 'flex w-full' : 'hidden md:flex'
+                }`}
+              >
+                <ChatWindow
+                  onOpenVoiceRecord={() => setIsVoiceRecordOpen(true)}
+                  onOpenGroupManager={(gid) => setActiveGroupIdForManager(gid)}
+                  onOpenProfile={(username) => setInspectingUsername(username)}
+                  onBackToList={() => setMobileScreen('sidebar')}
+                />
+              </div>
+            </div>
           ) : (
             /* 个人主页与动态流 */
             <ProfileView />

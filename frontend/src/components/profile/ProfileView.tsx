@@ -176,13 +176,13 @@ export const ProfileView: React.FC = () => {
   const postList = profile?.posts || [];
 
   return (
-    <div className="flex-1 h-full overflow-y-auto bg-[#FAF8F5] p-6 lg:p-10 select-none">
-      <div className="max-w-4xl mx-auto space-y-8">
+    <div className="flex-1 h-full overflow-y-auto bg-[#FAF8F5] p-3.5 sm:p-6 lg:p-10 pb-[calc(2rem+env(safe-area-inset-bottom,0px))] select-none">
+      <div className="max-w-4xl mx-auto space-y-5 sm:space-y-8">
         {/* 1. 个人资料顶部看板 */}
         <motion.div
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
-          className="relative p-8 rounded-3xl glass-card shadow-warm-md overflow-hidden"
+          className="relative p-5 sm:p-8 rounded-3xl glass-card shadow-warm-md overflow-hidden"
         >
           {/* 背景暖阳微光 */}
           <div className="absolute -top-16 -right-16 w-64 h-64 bg-[#C9B99A]/25 rounded-full blur-3xl pointer-events-none" />

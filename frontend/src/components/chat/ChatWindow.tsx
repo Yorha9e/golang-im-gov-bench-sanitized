@@ -12,6 +12,7 @@ import {
   Users,
   PhoneCall,
   X,
+  ChevronLeft,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -19,12 +20,14 @@ interface ChatWindowProps {
   onOpenVoiceRecord: () => void;
   onOpenGroupManager: (groupId: string) => void;
   onOpenProfile?: (username: string) => void;
+  onBackToList?: () => void;
 }
 
 export const ChatWindow: React.FC<ChatWindowProps> = ({
   onOpenVoiceRecord,
   onOpenGroupManager,
   onOpenProfile,
+  onBackToList,
 }) => {
   const { activeConversation, messages, loadHistory } = useChatStore();
   const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
@@ -40,23 +43,35 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
   return (
     <div className="flex-1 flex flex-col h-full bg-[#FAF8F5] relative overflow-hidden">
       {/* 视窗顶栏 */}
-      <div className="h-14 px-6 flex items-center justify-between glass-panel border-b border-[#C9B99A]/30 z-10 shrink-0">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-[#F0EBE3] border border-[#C9B99A]/40 flex items-center justify-center text-[#8B7355] font-bold text-sm shadow-warm-sm">
-            {activeConversation.type === 'hall' && <Hash size={18} />}
-            {activeConversation.type === 'private' && <User size={18} />}
-            {activeConversation.type === 'group' && <Users size={18} />}
+      <div className="h-14 px-3 sm:px-6 flex items-center justify-between glass-panel border-b border-[#C9B99A]/30 z-10 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+          {/* 移动端返回会话列表按钮 */}
+          {onBackToList && (
+            <motion.button
+              whileTap={{ scale: 0.9 }}
+              onClick={onBackToList}
+              className="flex md:hidden p-1.5 rounded-xl border border-[#C9B99A]/40 bg-[#F0EBE3] text-[#8B7355] hover:bg-[#EAE4DC] transition-colors shrink-0 mr-0.5"
+              title="返回会话列表"
+            >
+              <ChevronLeft size={18} />
+            </motion.button>
+          )}
+
+          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F0EBE3] border border-[#C9B99A]/40 flex items-center justify-center text-[#8B7355] font-bold text-sm shadow-warm-sm shrink-0">
+            {activeConversation.type === 'hall' && <Hash size={16} className="sm:w-[18px] sm:h-[18px]" />}
+            {activeConversation.type === 'private' && <User size={16} className="sm:w-[18px] sm:h-[18px]" />}
+            {activeConversation.type === 'group' && <Users size={16} className="sm:w-[18px] sm:h-[18px]" />}
           </div>
-          <div>
-            <h2 className="font-bold text-sm text-[#2E2419] flex items-center gap-2">
-              {activeConversation.name}
+          <div className="min-w-0 flex-1">
+            <h2 className="font-bold text-xs sm:text-sm text-[#2E2419] flex items-center gap-1.5 truncate">
+              <span className="truncate">{activeConversation.name}</span>
               {activeConversation.type === 'group' && (
-                <span className="text-[10px] px-1.5 py-0.5 rounded font-mono bg-[#8B7355]/15 text-[#8B7355]">
+                <span className="text-[9px] sm:text-[10px] px-1 sm:px-1.5 py-0.2 sm:py-0.5 rounded font-mono bg-[#8B7355]/15 text-[#8B7355] shrink-0">
                   群聊
                 </span>
               )}
             </h2>
-            <p className="text-[11px] text-[#A3927C] leading-none mt-0.5">
+            <p className="text-[10px] sm:text-[11px] text-[#A3927C] leading-none mt-0.5 truncate hidden sm:block">
               {activeConversation.type === 'hall'
                 ? '全服公共频段 · 畅所欲言'
                 : activeConversation.type === 'private'
@@ -69,14 +84,25 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
         {/* 顶部操作区 */}
         <div className="flex items-center gap-2">
           {activeConversation.type === 'private' && (
-            <motion.button
-              whileTap={{ scale: 0.9 }}
-              onClick={handleStartCall}
-              className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#F0EBE3] hover:bg-[#EAE4DC] border border-[#C9B99A]/40 text-xs font-semibold text-[#8B7355] shadow-warm-sm transition-all"
-            >
-              <PhoneCall size={14} />
-              <span>语音通话</span>
-            </motion.button>
+            <>
+              <motion.button
+                whileTap={{ scale: 0.9 }}
+                onClick={() => onOpenProfile?.(activeConversation.name)}
+                className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#F0EBE3] hover:bg-[#EAE4DC] border border-[#C9B99A]/40 text-xs font-semibold text-[#8B7355] shadow-warm-sm transition-all"
+                title="查看该用户主页与动态广场"
+              >
+                <User size={14} />
+                <span>查看资料</span>
+              </motion.button>
+              <motion.button
+                whileTap={{ scale: 0.9 }}
+                onClick={handleStartCall}
+                className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#F0EBE3] hover:bg-[#EAE4DC] border border-[#C9B99A]/40 text-xs font-semibold text-[#8B7355] shadow-warm-sm transition-all"
+              >
+                <PhoneCall size={14} />
+                <span>语音通话</span>
+              </motion.button>
+            </>
           )}
 
           {activeConversation.type === 'group' && (
