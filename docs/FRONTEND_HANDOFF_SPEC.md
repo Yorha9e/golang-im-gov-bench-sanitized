@@ -26,6 +26,8 @@
 ```
 
 ### 2.1 账户与鉴权模块 (`/api/v1/auth`)
+> **特别说明**: 目前系统**未开放修改密码端点**。超级管理员密码在首次开机时由 `config.toml` 注入或清库重设。普通用户修改密码功能将在后续作为独立特性补充。
+
 1. **用户注册**：`POST /api/v1/auth/register`
    - 请求体: `{"username": "alice", "password": "password123"}` (密码需 ≥ 8 位)
    - 响应数据: `{"user_id": "u_c1dd3a4b", "username": "alice"}`
@@ -84,7 +86,42 @@
 
 ---
 
-### 2.3 群聊管理模块 (`/api/v1/groups`) (Header 带 JWT)
+### 2.4 消息漫游与历史记录 (`/api/v1/messages`) (Header 带 JWT)
+> **特别说明**: 服务端已实现发送者资料自动回填（Hydration），单条消息直接携带 `from_username`、`from_avatar`、`from_role`，无需客户端自行解析。
+
+1. **统一历史消息漫游**：`GET /api/v1/messages/history?cov_id=cov:public:hall&before_seq=0&limit=50`
+   - Query 参数: `cov_id` (会话唯一键), `before_seq` (游标seq, 0表示最新), `limit` (默认 50, 上限 100)
+   - 响应数据:
+     ```json
+     {
+       "code": 0,
+       "msg": "success",
+       "data": {
+         "messages": [
+           {
+             "seq": 101,
+             "from_uid": "u_58f2d6aa",
+             "from_username": "yoru",
+             "from_avatar": "/api/v1/media/m_xxx",
+             "from_role": "user",
+             "to_uid": "",
+             "content": "hello world",
+             "extra": "{}",
+             "timestamp": 1788950000,
+             "stanza_id": "stz_abc123",
+             "content_type": 1
+           }
+         ],
+         "has_more": false
+       }
+     }
+     ```
+2. **私聊历史别名路由**：`GET /api/v1/messages/private/:target_user_id/history?before_seq=0&limit=50`
+3. **大厅历史别名路由**：`GET /api/v1/messages/hall/history?before_seq=0&limit=50`
+
+---
+
+### 2.5 群聊管理模块 (`/api/v1/groups`) (Header 带 JWT)
 1. **创建群聊**：`POST /api/v1/groups`
    - 请求体: `{"name": "极客开发者交流群", "avatar_url": "", "notice": "欢迎交流 Go 与 IM 技术"}`
    - 响应: `{"id": "81a15be3-bcf2-4a05-a996-acd04f8d9827", "name": "...", "owner_id": "..."}`
